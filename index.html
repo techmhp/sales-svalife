@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#2b031b" />
+<title>sva.life — Choose your program</title>
+<meta name="description" content="Four personalised health programs. Browse and enrol securely with Razorpay." />
+
+<meta property="og:title" content="sva.life — Personalised Health Programs" />
+<meta property="og:description" content="Choose a program. Enrol in 60 seconds. Starting at ₹1,999." />
+<meta property="og:type" content="website" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- Razorpay checkout SDK -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<style>
+  :root{
+    --plum:#2b031b;
+    --cream:#f3dfc8;
+    --olive:#42422c;
+    --brand:#2b031b;
+    --brand-deep:#2b031b;
+    --plum-deep:#2b031b;
+    --ink:#2b031b;
+    --muted:#42422c;
+    --line:rgba(43,3,27,.18);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    color:var(--ink);background:var(--cream);line-height:1.55;font-size:16px;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+
+  /* ============ HEADER ============ */
+  .top{
+    background:var(--cream);
+    padding:14px 18px;text-align:center;
+    position:sticky;top:0;z-index:30;
+    border-bottom:1px solid var(--line);
+    isolation:isolate;
+    box-shadow:0 2px 14px -8px rgba(61,31,53,.18);
+  }
+  .top .logo{display:inline-flex;align-items:center;height:44px}
+  .top .logo img{height:100%;width:auto;display:block;mix-blend-mode:multiply}
+  @media(min-width:640px){.top{padding:20px}.top .logo{height:54px}}
+
+  /* ============ HERO ============ */
+  .hero{
+    position:relative;padding:48px 20px 56px;text-align:center;
+    color:var(--cream);overflow:hidden;
+    background:var(--plum);
+    border-bottom:6px solid var(--olive);
+  }
+  @media(min-width:640px){.hero{padding:64px 20px 72px}}
+  .hero::before{
+    content:"";position:absolute;top:-120px;right:-90px;
+    width:300px;height:300px;border-radius:50%;
+    border:1px solid var(--olive);opacity:.45;pointer-events:none;
+  }
+  .hero::after{
+    content:"";position:absolute;bottom:-160px;left:-80px;
+    width:280px;height:280px;border-radius:50%;
+    border:1px solid var(--olive);opacity:.3;pointer-events:none;
+  }
+  .hero-inner{position:relative;z-index:1;max-width:780px;margin:0 auto}
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:7px 14px;border-radius:999px;
+    background:transparent;border:1px solid var(--cream);
+    color:var(--cream);font-size:11px;font-weight:700;
+    letter-spacing:.16em;text-transform:uppercase;margin-bottom:22px;
+  }
+  @media(min-width:640px){.pill{margin-bottom:26px}}
+  .pill .dot{width:6px;height:6px;border-radius:50%;background:var(--cream);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+  .hero-problem{
+    display:grid;grid-template-columns:1fr;gap:10px;
+    max-width:680px;margin:0 auto 24px;
+  }
+  @media(min-width:640px){.hero-problem{grid-template-columns:1fr 1fr;gap:14px;margin-bottom:30px}}
+  .pain{
+    position:relative;padding:16px 18px;border-radius:0;
+    background:var(--cream);border:none;border-left:4px solid var(--olive);
+    font-family:'Cormorant Garamond',serif;font-weight:600;font-style:italic;
+    font-size:clamp(18px,3.4vw,24px);line-height:1.2;
+    color:var(--plum);text-align:left;display:flex;align-items:center;gap:12px;
+  }
+  .pain .x{
+    flex:0 0 auto;width:26px;height:26px;border-radius:50%;
+    display:inline-flex;align-items:center;justify-content:center;
+    background:var(--olive);color:var(--cream);font-size:13px;font-weight:800;
+    font-style:normal;font-family:'Inter',sans-serif;line-height:1;
+  }
+
+  .hero-agitate{
+    font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;
+    font-size:clamp(17px,2.6vw,21px);line-height:1.45;
+    color:var(--cream);opacity:.92;max-width:620px;margin:0 auto 28px;
+  }
+  @media(min-width:640px){.hero-agitate{margin-bottom:34px}}
+  .hero-agitate em{color:var(--cream);font-style:italic;font-weight:700;border-bottom:2px solid var(--cream);opacity:1}
+
+  .hero-urgency{
+    display:flex;align-items:center;justify-content:center;gap:14px;
+    padding:18px 22px;border-radius:0;background:var(--cream);border:2px solid var(--olive);
+    color:var(--plum);font-family:'Cormorant Garamond',serif;font-weight:600;
+    font-size:clamp(20px,3.8vw,28px);line-height:1.25;letter-spacing:-.005em;
+    margin:0 auto;max-width:680px;
+  }
+  .hero-urgency strong{color:var(--olive);font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-family:'Inter',sans-serif;font-size:.9em}
+  .hero-urgency .flame{
+    flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+    width:42px;height:42px;border-radius:50%;background:var(--plum);color:var(--cream);
+    font-size:22px;font-weight:800;line-height:1;animation:pulse 2s infinite;
+  }
+  @media(max-width:520px){.hero-urgency{padding:16px;gap:12px;border-radius:16px;font-size:18px}.hero-urgency .flame{width:36px;height:36px;font-size:18px}}
+
+  /* ============ PROGRAMS ============ */
+  .programs{padding:42px 0 60px;background:var(--cream)}
+  @media(min-width:640px){.programs{padding:64px 0 84px}}
+
+  .programs-intro{text-align:center;max-width:640px;margin:0 auto 30px}
+  @media(min-width:640px){.programs-intro{margin-bottom:42px}}
+  .programs-intro .eyebrow{
+    display:inline-block;font-size:11px;font-weight:700;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--olive);padding:5px 12px;border-radius:999px;
+    background:transparent;border:1px solid var(--olive);margin-bottom:14px;
+  }
+  .programs-intro h2{
+    font-family:'Cormorant Garamond',serif;font-weight:600;
+    font-size:clamp(30px,5.5vw,48px);line-height:1.05;letter-spacing:-.015em;
+    color:var(--plum);margin-bottom:12px;
+  }
+  .programs-intro h2 em{font-style:italic;font-weight:500;color:var(--olive)}
+  .programs-intro p{color:var(--muted);font-size:15px;line-height:1.55}
+  .programs-intro .arrow-down{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:34px;height:34px;border-radius:50%;margin-top:14px;
+    background:var(--plum);color:var(--cream);font-size:16px;line-height:1;
+    animation:float 2.4s ease-in-out infinite;
+  }
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+
+  .stack{display:flex;flex-direction:column;gap:18px}
+  @media(min-width:840px){.stack{gap:22px}}
+
+  .card{
+    position:relative;border-radius:22px;overflow:hidden;background:#FFFFFF;
+    box-shadow:0 18px 40px -20px rgba(61,31,53,.35),0 2px 6px rgba(61,31,53,.08);
+    transition:transform .3s ease,box-shadow .3s ease;
+    border:1px solid rgba(61,31,53,.08);
+  }
+  .card:hover{transform:translateY(-3px)}
+  .card.open{box-shadow:0 28px 60px -20px rgba(61,31,53,.45)}
+  .card-bar{height:6px;width:100%;background:var(--c1)}
+
+  .card.discovery{--c1:#2b031b;--c2:#2b031b;--accent:#2b031b}
+  .card.deepdive  {--c1:#42422c;--c2:#42422c;--accent:#42422c}
+  .card.nourish   {--c1:#2b031b;--c2:#2b031b;--accent:#2b031b}
+  .card.regulation{--c1:#42422c;--c2:#42422c;--accent:#42422c}
+
+  .card-top{padding:22px 22px 18px;display:flex;align-items:center;gap:16px;cursor:pointer}
+  @media(min-width:640px){.card-top{padding:26px 28px 22px}}
+  .card-num{
+    flex:0 0 auto;width:54px;height:54px;border-radius:14px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Cormorant Garamond',serif;font-weight:600;font-size:26px;
+    color:var(--cream);background:var(--c1);
+  }
+  @media(min-width:640px){.card-num{width:64px;height:64px;font-size:32px;border-radius:18px}}
+  .card-head{flex:1;min-width:0}
+  .card-eyebrow{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:5px}
+  .card-name{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:23px;line-height:1.1;letter-spacing:-.01em;color:var(--ink)}
+  @media(min-width:640px){.card-name{font-size:28px}}
+  .card-tag{font-size:13px;color:var(--muted);margin-top:3px}
+
+  .card-price-row{padding:0 22px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  @media(min-width:640px){.card-price-row{padding:0 28px 22px}}
+  .card-price{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:30px;line-height:1;color:var(--accent)}
+  @media(min-width:640px){.card-price{font-size:36px}}
+  .card-price small{display:block;font-family:'Inter';font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:6px}
+  .card-toggle{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;
+    padding:9px 14px;border-radius:999px;background:rgba(61,31,53,.06);color:var(--brand);
+    font-size:12px;font-weight:600;letter-spacing:.04em;transition:background .2s;
+  }
+  .card-toggle:hover{background:rgba(61,31,53,.1)}
+  .card-toggle .chev{transition:transform .3s}
+  .card.open .card-toggle .chev{transform:rotate(180deg)}
+
+  .card-body{max-height:0;overflow:hidden;transition:max-height .4s ease}
+  .card.open .card-body{max-height:900px}
+  .card-body-inner{padding:18px 22px 24px;border-top:1px dashed rgba(61,31,53,.15)}
+  @media(min-width:640px){.card-body-inner{padding:20px 28px 28px}}
+  .card-lede{font-size:14.5px;color:var(--muted);line-height:1.6;margin-bottom:16px}
+  .card-bullets{list-style:none;display:grid;grid-template-columns:1fr;gap:9px;margin-bottom:20px}
+  @media(min-width:640px){.card-bullets{grid-template-columns:1fr 1fr;gap:10px 18px}}
+  .card-bullets li{font-size:13.5px;color:var(--plum);padding-left:24px;position:relative;line-height:1.45}
+  .card-bullets li::before{content:"";position:absolute;left:0;top:5px;width:14px;height:14px;border-radius:50%;background:var(--c1)}
+  .card-bullets li::after{content:"";position:absolute;left:4px;top:9px;width:6px;height:3px;border-left:1.6px solid var(--cream);border-bottom:1.6px solid var(--cream);transform:rotate(-45deg)}
+
+  .pay-stack{display:flex;flex-direction:column;gap:10px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:15px 22px;border-radius:14px;font-weight:700;font-size:14.5px;letter-spacing:.02em;
+    border:none;cursor:pointer;width:100%;
+    transition:transform .15s,box-shadow .2s,filter .2s;
+  }
+  .btn-buy{color:var(--cream);background:var(--c1)}
+  .btn-buy:hover{transform:translateY(-2px);filter:brightness(1.06);box-shadow:0 14px 30px -8px var(--c1)}
+  .btn-buy:active{transform:translateY(0)}
+  .btn-buy .arrow{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.22);
+    font-size:14px;transition:transform .2s;
+  }
+  .btn-buy:hover .arrow{transform:translateX(3px)}
+  .btn-buy small{display:block;font-weight:500;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.85;margin-top:2px}
+  .btn-buy .btn-label{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}
+
+  .secured{margin-top:14px;font-size:11px;color:var(--muted);text-align:center;letter-spacing:.04em}
+  .secured strong{color:var(--brand);font-weight:700}
+
+  /* ============ TRUST STRIP ============ */
+  .trust{padding:32px 18px;text-align:center;background:var(--plum);border-top:6px solid var(--olive)}
+  .trust-grid{max-width:780px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .trust-item{color:rgba(243,223,200,.78);font-size:11.5px;letter-spacing:.06em;line-height:1.45}
+  .trust-item strong{display:block;color:var(--cream);font-size:13px;font-weight:700;margin-bottom:3px;letter-spacing:.04em}
+
+  /* ============ FOOTER ============ */
+  footer{background:var(--plum);color:rgba(243,223,200,.65);padding:24px 20px 100px;font-size:12.5px;text-align:center}
+  footer strong{color:var(--cream)}
+  footer .pay-trust{margin-bottom:12px;display:flex;justify-content:center;flex-wrap:wrap;gap:8px 20px;color:rgba(243,223,200,.55);font-size:11.5px}
+  footer .pay-trust span{display:inline-flex;align-items:center;gap:6px}
+  footer .pay-trust span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--olive)}
+
+  /* ============ WHATSAPP FAB ============ */
+  .wa-fab{
+    position:fixed;bottom:20px;right:20px;z-index:50;
+    background:#25d366;color:#fff;
+    display:inline-flex;align-items:center;gap:10px;
+    padding:14px 18px 14px 14px;border-radius:999px;
+    box-shadow:0 10px 28px -6px rgba(37,211,102,.55),0 2px 8px rgba(0,0,0,.3);
+    font-weight:700;font-size:14px;transition:transform .2s;
+  }
+  .wa-fab:hover{transform:scale(1.05)}
+  .wa-fab svg{width:24px;height:24px;flex:0 0 auto}
+  @media(max-width:520px){.wa-fab{bottom:14px;right:14px;padding:13px;font-size:0;gap:0}.wa-fab svg{width:26px;height:26px}}
+
+  /* ============ CHECKOUT MODAL ============ */
+  .modal-overlay{
+    display:none;position:fixed;inset:0;z-index:100;
+    background:rgba(43,3,27,.6);backdrop-filter:blur(4px);
+    align-items:center;justify-content:center;padding:16px;
+  }
+  .modal-overlay.open{display:flex}
+  .modal{
+    background:#fff;border-radius:22px;padding:28px 26px;
+    width:100%;max-width:420px;position:relative;
+    box-shadow:0 32px 80px -20px rgba(43,3,27,.5);
+  }
+  .modal-close{
+    position:absolute;top:16px;right:18px;
+    font-size:20px;color:var(--muted);cursor:pointer;line-height:1;
+    background:none;border:none;
+  }
+  .modal-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--plum);margin-bottom:4px}
+  .modal-sub{font-size:13px;color:var(--muted);margin-bottom:20px}
+  .modal label{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .modal input{
+    width:100%;height:46px;border:1.5px solid rgba(43,3,27,.18);border-radius:12px;
+    padding:0 14px;font-size:14px;font-family:inherit;color:var(--ink);
+    background:var(--cream);outline:none;transition:border-color .2s;margin-bottom:14px;
+  }
+  .modal input:focus{border-color:var(--plum)}
+  .modal-phone-row{display:flex;margin-bottom:14px}
+  .modal-phone-prefix{
+    display:flex;align-items:center;padding:0 12px;
+    border:1.5px solid rgba(43,3,27,.18);border-right:none;border-radius:12px 0 0 12px;
+    background:rgba(43,3,27,.05);font-size:14px;color:var(--muted);font-weight:600;
+    white-space:nowrap;height:46px;
+  }
+  .modal-phone-input{
+    flex:1;height:46px;border:1.5px solid rgba(43,3,27,.18);border-radius:0 12px 12px 0;
+    padding:0 14px;font-size:14px;font-family:inherit;color:var(--ink);
+    background:var(--cream);outline:none;transition:border-color .2s;margin-bottom:0;
+  }
+  .modal-phone-input:focus{border-color:var(--plum)}
+  .modal-err{font-size:12.5px;color:#c0392b;margin-bottom:12px;display:none}
+  .modal-err.show{display:block}
+  .btn-modal-pay{
+    width:100%;padding:15px;border-radius:14px;
+    background:var(--plum);color:var(--cream);
+    font-size:14.5px;font-weight:700;font-family:inherit;
+    border:none;cursor:pointer;transition:filter .2s,transform .15s;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .btn-modal-pay:hover{filter:brightness(1.12);transform:translateY(-1px)}
+  .btn-modal-pay:disabled{opacity:.6;cursor:not-allowed;transform:none}
+  .modal-footer{margin-top:12px;font-size:11px;color:var(--muted);text-align:center}
+
+  /* Success state */
+  .modal-success{display:none;text-align:center;padding:20px 0}
+  .modal-success.show{display:block}
+  .modal-success .check{
+    width:60px;height:60px;border-radius:50%;background:#e8f5e9;
+    display:flex;align-items:center;justify-content:center;margin:0 auto 14px;
+    font-size:26px;
+  }
+  .modal-success h3{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;color:var(--plum);margin-bottom:8px}
+  .modal-success p{font-size:13.5px;color:var(--muted);line-height:1.55}
+
+  /* WhatsApp fallback state */
+  .modal-fallback{display:none;text-align:center;padding:20px 0}
+  .modal-fallback.show{display:block}
+  .modal-fallback .icon{
+    width:60px;height:60px;border-radius:50%;background:#fff3e0;
+    display:flex;align-items:center;justify-content:center;margin:0 auto 14px;
+    font-size:26px;
+  }
+  .modal-fallback h3{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;color:var(--plum);margin-bottom:8px}
+  .modal-fallback p{font-size:13px;color:var(--muted);line-height:1.55;margin-bottom:18px}
+  .btn-wa-fallback{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;padding:14px;border-radius:14px;
+    background:#25d366;color:#fff;font-size:14px;font-weight:700;
+    font-family:inherit;border:none;cursor:pointer;text-decoration:none;
+  }
+  .btn-retry{
+    margin-top:10px;font-size:12.5px;color:var(--muted);
+    text-decoration:underline;background:none;border:none;cursor:pointer;
+    font-family:inherit;
+  }
+
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="top">
+  <a href="#" class="logo" aria-label="sva.life">
+    <img src="logo.png" alt="sva.life" />
+  </a>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="hero-inner">
+    <span class="pill"><span class="dot"></span>Your body is asking for change</span>
+
+    <div class="hero-problem">
+      <div class="pain"><span class="x">&times;</span>Tired all day</div>
+      <div class="pain"><span class="x">&times;</span>Bloated after every meal</div>
+      <div class="pain"><span class="x">&times;</span>Stress you can&rsquo;t switch off</div>
+      <div class="pain"><span class="x">&times;</span>Sleep that doesn&rsquo;t rest you</div>
+    </div>
+
+    <p class="hero-agitate">
+      Generic advice and quick fixes won&rsquo;t solve what&rsquo;s personal to <em>you</em>.<br/>
+      The longer you wait &mdash; the harder it gets to reverse.
+    </p>
+
+    <div class="hero-urgency">
+      <span class="flame">&#9888;</span>
+      <span>The body you&rsquo;ll have in 5 years is being built <strong>today</strong>.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROGRAMS ============ -->
+<section class="programs">
+  <div class="wrap">
+    <div class="programs-intro">
+      <span class="eyebrow">Your next step</span>
+      <h2>Choose your program.<br/><em>Begin today.</em></h2>
+      <p>Four focused programs. One secure checkout. Enrol in 60 seconds.</p>
+      <div class="arrow-down">&darr;</div>
+    </div>
+    <div class="stack" id="stack"></div>
+  </div>
+</section>
+
+<!-- ============ TRUST ============ -->
+<section class="trust">
+  <div class="trust-grid">
+    <div class="trust-item"><strong>Razorpay</strong>Secure UPI · Cards · Net Banking</div>
+    <div class="trust-item"><strong>Healthians</strong>Accredited diagnostic partner</div>
+    <div class="trust-item"><strong>100% Online</strong>Pan-India delivery</div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="pay-trust">
+    <span>Encrypted checkout</span>
+    <span>No hidden fees</span>
+    <span>Cancel anytime</span>
+  </div>
+  <div>&copy; <span id="yr"></span> <strong>sva.life</strong> &mdash; Personalised Health Programs</div>
+</footer>
+
+<!-- ============ WHATSAPP FAB ============ -->
+<a class="wa-fab" href="https://wa.me/917793911193?text=Hi%20Sva.Life%2C%20I%27d%20like%20to%20know%20more%20about%20your%20programs" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+  <svg viewBox="0 0 32 32" fill="currentColor"><path d="M16.003 3C9.374 3 4 8.373 4 15c0 2.385.69 4.61 1.88 6.484L4 29l7.69-1.83A11.91 11.91 0 0 0 16 27c6.628 0 12-5.373 12-12S22.63 3 16.003 3Zm6.957 16.857c-.291.82-1.71 1.572-2.357 1.624-.602.05-1.362.07-2.197-.139-.506-.124-1.155-.343-1.99-.7-3.5-1.51-5.78-5.04-5.954-5.273-.174-.232-1.413-1.882-1.413-3.588 0-1.706.897-2.547 1.215-2.894.32-.348.697-.435.929-.435.232 0 .465.002.668.012.215.01.503-.083.788.601.29.696.987 2.4 1.073 2.574.087.174.145.378.029.61-.116.232-.174.378-.348.581-.174.204-.366.456-.523.611-.174.174-.355.36-.152.706.203.348.902 1.49 1.937 2.41 1.331 1.187 2.453 1.555 2.802 1.73.348.174.55.145.755-.087.203-.232.872-1.018 1.105-1.367.232-.348.464-.29.784-.174.32.116 2.016.952 2.362 1.125.348.174.581.262.668.406.087.145.087.84-.204 1.66Z"/></svg>
+  <span>Chat with us</span>
+</a>
+
+<!-- ============ CHECKOUT MODAL ============ -->
+<div class="modal-overlay" id="checkoutOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <button class="modal-close" id="modalClose" aria-label="Close">&times;</button>
+
+    <!-- Form state -->
+    <div id="modalForm">
+      <div class="modal-title" id="modalTitle">Complete Your Enrolment</div>
+      <div class="modal-sub" id="modalSub">Enter your details to proceed to secure payment</div>
+
+      <label for="modalName">Full Name</label>
+      <input type="text" id="modalName" placeholder="Your full name" maxlength="100" autocomplete="name" />
+
+      <label>Mobile Number</label>
+      <div class="modal-phone-row">
+        <span class="modal-phone-prefix">+91</span>
+        <input type="tel" id="modalPhone" class="modal-phone-input" placeholder="10-digit mobile number" maxlength="10" inputmode="numeric" autocomplete="tel-national" />
+      </div>
+
+      <div class="modal-err" id="modalErr"></div>
+
+      <button class="btn-modal-pay" id="modalPayBtn">
+        <span id="modalPayLabel">Proceed to Pay</span>
+        <span id="modalPayIcon">&rarr;</span>
+      </button>
+      <div class="modal-footer">Secured by <strong>Razorpay</strong> &middot; UPI &middot; Cards &middot; Net Banking</div>
+    </div>
+
+    <!-- Success state -->
+    <div class="modal-success" id="modalSuccess">
+      <div class="check">&#10003;</div>
+      <h3>Payment Successful!</h3>
+      <p id="modalSuccessMsg">Thank you! Your enrolment is confirmed. Our team will contact you shortly.</p>
+    </div>
+
+    <!-- WhatsApp fallback state -->
+    <div class="modal-fallback" id="modalFallback">
+      <div class="icon">&#9888;</div>
+      <h3>Payment Unavailable</h3>
+      <p id="modalFallbackMsg">Online payment is temporarily unavailable. Please reach us on WhatsApp — our team will process your enrolment directly.</p>
+      <a class="btn-wa-fallback" id="modalWaLink" href="#" target="_blank" rel="noopener">
+        <svg viewBox="0 0 32 32" fill="currentColor" width="20" height="20"><path d="M16.003 3C9.374 3 4 8.373 4 15c0 2.385.69 4.61 1.88 6.484L4 29l7.69-1.83A11.91 11.91 0 0 0 16 27c6.628 0 12-5.373 12-12S22.63 3 16.003 3Zm6.957 16.857c-.291.82-1.71 1.572-2.357 1.624-.602.05-1.362.07-2.197-.139-.506-.124-1.155-.343-1.99-.7-3.5-1.51-5.78-5.04-5.954-5.273-.174-.232-1.413-1.882-1.413-3.588 0-1.706.897-2.547 1.215-2.894.32-.348.697-.435.929-.435.232 0 .465.002.668.012.215.01.503-.083.788.601.29.696.987 2.4 1.073 2.574.087.174.145.378.029.61-.116.232-.174.378-.348.581-.174.204-.366.456-.523.611-.174.174-.355.36-.152.706.203.348.902 1.49 1.937 2.41 1.331 1.187 2.453 1.555 2.802 1.73.348.174.55.145.755-.087.203-.232.872-1.018 1.105-1.367.232-.348.464-.29.784-.174.32.116 2.016.952 2.362 1.125.348.174.581.262.668.406.087.145.087.84-.204 1.66Z"/></svg>
+        Enrol via WhatsApp
+      </a>
+      <button class="btn-retry" id="modalRetry">Try payment again</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCRIPTS ============ -->
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  const WA_NUMBER = '917793911193';
+
+  // ── Program data ──────────────────────────────────────────────────────────
+  const PROGRAMS = [
+    {
+      key:'discovery', cls:'discovery', num:'1',
+      eyebrow:'Most Unique · 5-week program',
+      name:'Discovery Program',
+      tag:'Find out what’s really going on',
+      headlinePrice:'₹3,999',
+      headlineSub:'5-week · one-time',
+      lede:'Always tired, gaining weight, or just feeling off? In 5 weeks we figure out exactly what’s wrong — and how to fix it.',
+      bullets:[
+        'We spot the stress slowing you down',
+        'We pinpoint what’s draining your energy',
+        'We review your food, sleep and daily habits',
+        'Full blood test, explained in simple language',
+        'Clear next steps you can start tomorrow',
+        'A personal health report, made just for you'
+      ],
+      prices:[
+        { label:'Enrol now', amount:'₹3,999', sub:'5-week program · one-time',
+          amountPaise:399900, desc:'Discovery Program – 5-week program' }
+      ]
+    },
+    {
+      key:'deepdive', cls:'deepdive', num:'2',
+      eyebrow:'Signature Program · 3-month duration',
+      name:'Deep Dive Program',
+      tag:'Real change. We’ll guide you.',
+      headlinePrice:'₹5,999/mo',
+      headlineSub:'× 3 months',
+      lede:'Want lasting change, not another short-term fix? We work with you for 3 months — step by step — until new habits stick.',
+      bullets:[
+        'Tools to sleep better and stress less',
+        'One-on-one coaching every single week',
+        'A full check-up of your body and mind',
+        'A health plan built around your life',
+        'A clear guide on what to eat and what to skip',
+        'We track over 100 of your health markers'
+      ],
+      prices:[
+        { label:'Enrol now', amount:'₹5,999/month', sub:'× 3 months',
+          amountPaise:599900, desc:'Deep Dive Program – ₹5,999/mo × 3 months' }
+      ]
+    },
+    {
+      key:'nourish', cls:'nourish', num:'3',
+      eyebrow:'Eat Mindful · Live Meaningful',
+      name:'Nourish',
+      tag:'Food made simple. Just for you.',
+      headlinePrice:'₹2,999',
+      headlineSub:'per month',
+      lede:'Confused about what to eat? We build a simple food plan that fits your taste, your routine, and what your body actually needs.',
+      bullets:[
+        'A weekly check-in call with our team',
+        'Expert advice whenever you need it',
+        'Meal plans you’ll actually enjoy eating',
+        'A blood test that guides what you should eat',
+        'We track your weight, body fat and muscle',
+        'You see your progress every single week'
+      ],
+      prices:[
+        { label:'Enrol now', amount:'₹2,999', sub:'per month',
+          amountPaise:299900, desc:'Nourish – 1 Month Package' }
+      ]
+    },
+    {
+      key:'regulation', cls:'regulation', num:'4',
+      eyebrow:'Mind & emotional wellness',
+      name:'Regulation & Resilience',
+      tag:'Feeling stuck, stressed or burnt out?',
+      headlinePrice:'From ₹1,999',
+      headlineSub:'starts here',
+      lede:'Stress, anxiety or burnout taking over? Talk to a trained therapist — in private, with zero judgment — and start feeling like yourself again.',
+      bullets:[
+        'A relaxed first chat — no pressure, no judgment',
+        'Simple tests to understand your stress levels',
+        'We help you find what’s really triggering it',
+        'One-on-one sessions with a qualified therapist',
+        'Tools to break the thought patterns holding you back',
+        '100% private, safe and confidential'
+      ],
+      prices:[
+        { label:'Book first chat', amount:'₹1,999', sub:'First chat · one-time',
+          amountPaise:199900, desc:'Regulation & Resilience – First Chat Assessment' },
+        { label:'Book a session', amount:'₹2,499', sub:'Therapy · per session',
+          amountPaise:249900, desc:'Regulation & Resilience – One-on-One Therapy Session' }
+      ]
+    }
+  ];
+
+  // ── Render cards ──────────────────────────────────────────────────────────
+  const stack = document.getElementById('stack');
+
+  PROGRAMS.forEach(p => {
+    const card = document.createElement('article');
+    card.className = `card ${p.cls}`;
+    card.dataset.key = p.key;
+
+    const bulletsHTML = p.bullets.map(b => `<li>${b}</li>`).join('');
+    const payHTML = p.prices.map((pr, idx) => `
+      <button type="button" class="btn btn-buy"
+        data-program="${p.name}" data-desc="${pr.desc}"
+        data-amount="${pr.amountPaise}" data-price-label="${pr.amount}">
+        <span class="btn-label">
+          <span>${pr.label} &mdash; ${pr.amount}</span>
+          <small>${pr.sub}</small>
+        </span>
+        <span class="arrow">&rarr;</span>
+      </button>
+    `).join('');
+
+    card.innerHTML = `
+      <div class="card-bar"></div>
+      <div class="card-top" data-toggle>
+        <div class="card-num">${p.num}</div>
+        <div class="card-head">
+          <div class="card-eyebrow">${p.eyebrow}</div>
+          <div class="card-name">${p.name}</div>
+          <div class="card-tag">${p.tag}</div>
+        </div>
+      </div>
+      <div class="card-price-row">
+        <div class="card-price">${p.headlinePrice}<small>${p.headlineSub}</small></div>
+        <button type="button" class="card-toggle" data-toggle>
+          <span class="lbl">Details</span>
+          <span class="chev">&#x25BE;</span>
+        </button>
+      </div>
+      <div class="card-body">
+        <div class="card-body-inner">
+          <p class="card-lede">${p.lede}</p>
+          <ul class="card-bullets">${bulletsHTML}</ul>
+          <div class="pay-stack">${payHTML}</div>
+          <div class="secured">Secure checkout &middot; <strong>Razorpay</strong> &middot; UPI &middot; Cards &middot; Net Banking</div>
+        </div>
+      </div>
+    `;
+    stack.appendChild(card);
+  });
+
+  // ── Accordion toggle ──────────────────────────────────────────────────────
+  stack.addEventListener('click', e => {
+    const t = e.target.closest('[data-toggle]');
+    if (!t) return;
+    const card = t.closest('.card');
+    const wasOpen = card.classList.contains('open');
+    stack.querySelectorAll('.card.open').forEach(c => c.classList.remove('open'));
+    if (!wasOpen) {
+      card.classList.add('open');
+      setTimeout(() => {
+        const r = card.getBoundingClientRect();
+        if (r.top < 60 || r.bottom > window.innerHeight) card.scrollIntoView({behavior:'smooth',block:'start'});
+      }, 220);
+    }
+  });
+
+  // Open first card by default
+  const firstCard = stack.querySelector('.card');
+  if (firstCard) firstCard.classList.add('open');
+
+  // ── Checkout modal state ──────────────────────────────────────────────────
+  let _currentAmount = 0;
+  let _currentDesc   = '';
+  let _currentProgram = '';
+  let _currentName   = '';
+  let _currentPhone  = '';
+
+  const overlay     = document.getElementById('checkoutOverlay');
+  const modalForm   = document.getElementById('modalForm');
+  const modalSuccess = document.getElementById('modalSuccess');
+  const modalFallback = document.getElementById('modalFallback');
+  const modalClose  = document.getElementById('modalClose');
+  const modalErr    = document.getElementById('modalErr');
+  const modalPayBtn = document.getElementById('modalPayBtn');
+  const modalPayLabel = document.getElementById('modalPayLabel');
+  const modalPayIcon = document.getElementById('modalPayIcon');
+  const modalRetry  = document.getElementById('modalRetry');
+  const modalWaLink = document.getElementById('modalWaLink');
+
+  function showState(state) {
+    modalForm.style.display     = state === 'form'     ? '' : 'none';
+    modalSuccess.className      = 'modal-success'      + (state === 'success'  ? ' show' : '');
+    modalFallback.className     = 'modal-fallback'     + (state === 'fallback' ? ' show' : '');
+  }
+
+  function openModal(program, desc, amountPaise, priceLabel) {
+    _currentAmount  = amountPaise;
+    _currentDesc    = desc;
+    _currentProgram = program;
+    document.getElementById('modalSub').textContent = desc + ' · ' + priceLabel;
+    document.getElementById('modalPayLabel').textContent = 'Proceed to Pay ' + priceLabel;
+    modalErr.className = 'modal-err';
+    document.getElementById('modalName').value  = '';
+    document.getElementById('modalPhone').value = '';
+    showState('form');
+    overlay.classList.add('open');
+    document.getElementById('modalName').focus();
+  }
+
+  function closeModal() {
+    overlay.classList.remove('open');
+  }
+
+  modalClose.addEventListener('click', closeModal);
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  modalRetry.addEventListener('click', () => showState('form'));
+
+  // Open modal on pay button click
+  stack.addEventListener('click', e => {
+    const btn = e.target.closest('.btn-buy');
+    if (!btn) return;
+    openModal(btn.dataset.program, btn.dataset.desc, parseInt(btn.dataset.amount), btn.dataset.priceLabel);
+  });
+
+  // ── Payment flow ──────────────────────────────────────────────────────────
+  function setPayLoading(on) {
+    modalPayBtn.disabled = on;
+    modalPayLabel.textContent = on ? 'Please wait…' : 'Proceed to Pay';
+    modalPayIcon.textContent  = on ? '' : '→';
+  }
+
+  function buildWaLink(name, phone) {
+    const msg = encodeURIComponent(
+      `Hi SVA Life! I'd like to enrol in ${_currentProgram} (${_currentDesc}).\nName: ${name}\nMobile: +91 ${phone}`
+    );
+    return `https://wa.me/${WA_NUMBER}?text=${msg}`;
+  }
+
+  async function saveLeadToSupabase(name, phone, status, extra) {
+    try {
+      await fetch('/.netlify/functions/save-lead', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          first_name: name,
+          last_name:  '',
+          phone:      '91' + phone,
+          interest:   _currentProgram,
+          message:    extra || _currentDesc,
+          status:     status
+        }),
+        signal: AbortSignal.timeout(15000)
+      });
+    } catch(e) {
+      console.warn('[sva.life] Lead save failed:', e);
+    }
+  }
+
+  modalPayBtn.addEventListener('click', async () => {
+    const name  = document.getElementById('modalName').value.trim();
+    const phone = document.getElementById('modalPhone').value.trim();
+
+    // Validate
+    modalErr.className = 'modal-err';
+    if (!name) { modalErr.textContent = 'Please enter your full name.'; modalErr.className = 'modal-err show'; return; }
+    if (!/^[6-9]\d{9}$/.test(phone)) { modalErr.textContent = 'Please enter a valid 10-digit Indian mobile number.'; modalErr.className = 'modal-err show'; return; }
+
+    _currentName  = name;
+    _currentPhone = phone;
+    setPayLoading(true);
+
+    try {
+      // Create Razorpay order via Netlify function
+      const res = await fetch('/.netlify/functions/create-order', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ name, mobile: phone, amount: _currentAmount }),
+        signal: AbortSignal.timeout(30000)
+      });
+
+      if (!res.ok) throw new Error('Order creation failed: ' + res.status);
+      const order = await res.json();
+
+      if (!order.orderId) throw new Error('No orderId returned');
+
+      setPayLoading(false);
+
+      // Open Razorpay checkout
+      const rzp = new Razorpay({
+        key:         order.keyId,
+        amount:      order.amount,
+        currency:    order.currency,
+        order_id:    order.orderId,
+        name:        'SVA Life',
+        description: _currentDesc,
+        prefill:     { name, contact: phone },
+        theme:       { color: '#2b031b' },
+        handler: async function(response) {
+          // Payment succeeded
+          await saveLeadToSupabase(name, phone, 'payment-completed',
+            `Payment OK: ${_currentDesc} | Payment ID: ${response.razorpay_payment_id} | Order: ${response.razorpay_order_id}`);
+          document.getElementById('modalSuccessMsg').textContent =
+            `Thank you, ${name}! Your enrolment in ${_currentProgram} is confirmed. We'll reach out on +91 ${phone} shortly.`;
+          showState('success');
+        },
+        modal: {
+          ondismiss: function() { setPayLoading(false); }
+        }
+      });
+      rzp.open();
+
+    } catch(err) {
+      console.warn('[sva.life] Payment flow error:', err);
+      setPayLoading(false);
+      // Save lead then show WhatsApp fallback
+      await saveLeadToSupabase(_currentName, _currentPhone, 'payment-pending', _currentDesc);
+      modalWaLink.href = buildWaLink(_currentName, _currentPhone);
+      document.getElementById('modalFallbackMsg').textContent =
+        'Online payment is temporarily unavailable. Please reach us on WhatsApp — our team will process your ' + _currentProgram + ' enrolment directly.';
+      showState('fallback');
+    }
+  });
+</script>
+
+</body>
+</html>
